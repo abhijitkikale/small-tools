@@ -95,7 +95,7 @@
       h('div', { class: 'list' },
         row('Add to home screen', ST.install.standalone() ? 'Already installed on this phone' : 'Open it like a normal app, even offline', () => ST.showInstall()),
         row('Nothing you enter is shared', 'Read how your data stays on this phone', () => ST.showPrivacy())),
-      h('p', { class: 'note', style: 'margin-top:18px' }, `Small Tools 0.5. ${ST.tools.length} tools. No account, no ads, no tracking, and no data leaves this phone.`));
+      h('p', { class: 'note', style: 'margin-top:18px' }, `Small Tools 0.6. ${ST.tools.length} tools. No account, no ads, no tracking, and no data leaves this phone.`));
   }
 
   function openSaved() {

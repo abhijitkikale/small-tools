@@ -464,3 +464,18 @@ canvas.proto, canvas.ruler-cv, canvas.meas-cv { position: relative; width: 100%;
 :root[data-theme="dark"] { --on-ink: #16181a; }
 .seg-b.on, .key.op, .step-btn { color: var(--on-ink); }
 .key.op { box-shadow: 0 3px 0 var(--rule); }
+
+/* ---------- Expression keys, periodic table ---------- */
+.fx-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.pt-wrap { overflow-x: auto; padding-bottom: 6px; margin: 0 -4px; }
+.pt-grid { display: grid; grid-template-columns: repeat(18, 30px); grid-template-rows: repeat(7, 34px) 14px repeat(2, 34px); gap: 2px; min-width: 580px; }
+.pt-grid [style*="grid-row:9"], .pt-grid [style*="grid-row:10"] { }
+.pt-cell { border: 0; border-radius: 4px; background: var(--c, var(--inset)); color: #16181a; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; cursor: pointer; transition: opacity .15s; }
+.pt-cell small { font-size: 8px; opacity: .75; }
+.pt-cell b { font: 700 12px var(--display); }
+.pt-cell.ph { background: var(--inset); color: var(--ink); }
+.pt-cell.dim { opacity: .18; }
+.pt-big { display: flex; flex-direction: column; align-items: center; background: var(--c); color: #16181a; border-radius: var(--r); padding: 14px; }
+.pt-big small { font-size: 16px; }
+.pt-big b { font: 800 64px/1 var(--display); }
+.pt-big span { font: 700 20px var(--display); }

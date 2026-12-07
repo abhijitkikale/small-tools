@@ -194,9 +194,9 @@
       const out = h('div', { class: 'card' });
       const types = [['Red', 2.0], ['Yellow', 2.1], ['Green', 2.2], ['Blue', 3.0], ['White', 3.2], ['IR', 1.3]];
       const cp = h('div', { class: 'chips' }, types.map(([n, v]) => h('button', { type: 'button', class: 'chip', onclick: () => { vf.value = v.toFixed(1); upd(); } }, n)));
-      const mode = { v: kv.ledMode || 'series' };
+      const mode = { v: kv.ledMode || 'series' }; let ser = kv.ledSeries || 'E24';
       function upd() {
-        kv.ledVs = vs.value; kv.ledVf = vf.value; kv.ledI = ifc.value; kv.ledN = cnt.value; kv.ledMode = mode.v; ST.store.save();
+        kv.ledVs = vs.value; kv.ledVf = vf.value; kv.ledI = ifc.value; kv.ledN = cnt.value; kv.ledMode = mode.v; kv.ledSeries = ser; ST.store.save();
         const [Vs, Vf, I, N] = [vs, vf, ifc, cnt].map(val);
         if ([Vs, Vf, I].some((x) => x === null)) return out.replaceChildren(empty('Fill in the supply, forward voltage and current.'));
         const n = N === null ? 1 : N;
@@ -204,14 +204,15 @@
         const series = mode.v === 'series';
         const vdrop = series ? n * Vf : Vf, Itot = series ? I : I * n;
         if (Vs <= vdrop) return out.replaceChildren(warn(`The supply (${E(Vs, 'V')}) must be higher than the LED voltage (${E(vdrop, 'V')}).`));
-        const R = (Vs - vdrop) / I, Rs = nearest(R, E24, true), Ia = (Vs - vdrop) / Rs, Pr = Ia * Ia * Rs;
-        const list = [['Exact resistor', E(R, 'Ω')], ['Use standard (E24)', E(Rs, 'Ω')], ['Real current then', E(Ia, 'A')], ['Resistor power', E(Pr, 'W')], ['Choose a rating of', Pr <= 0.125 ? '1/8 W or more' : Pr <= 0.25 ? '1/4 W or more' : Pr <= 0.5 ? '1/2 W or more' : Pr <= 1 ? '1 W or more' : '2 W or more'], ['Supply current', E(series ? Ia : Ia * n, 'A')], ['Total power from supply', E(Vs * (series ? Ia : Ia * n), 'W')]];
+        const R = (Vs - vdrop) / I, Rs = ST.stdValue(R, ser, 1), Ia = (Vs - vdrop) / Rs, Pr = Ia * Ia * Rs;
+        const list = [['Exact resistor', E(R, 'Ω')], ['Use standard (' + ser + ', at or above)', E(Rs, 'Ω')], ['Real current then', E(Ia, 'A')], ['Resistor power', E(Pr, 'W')], ['Choose a rating of', Pr <= 0.125 ? '1/8 W or more' : Pr <= 0.25 ? '1/4 W or more' : Pr <= 0.5 ? '1/2 W or more' : Pr <= 1 ? '1 W or more' : '2 W or more'], ['Supply current', E(series ? Ia : Ia * n, 'A')], ['Total power from supply', E(Vs * (series ? Ia : Ia * n), 'W')]];
         if (!series) list.splice(1, 0, ['Each LED gets its own resistor', n + ' resistors']);
         out.replaceChildren(rows([series ? 'Resistor' : 'Resistor for each LED', E(Rs, 'Ω')], list), n > 1 && series && Vs < n * Vf + 0.5 ? warn('Leaves very little headroom. Current will wander with small voltage changes.') : '');
       }
       const m = seg([['series', 'In series'], ['para', 'In parallel']], mode.v, (x) => { mode.v = x; upd(); });
+      const sr = h('div', { class: 'stack' }, h('div', { class: 'field-l' }, 'Resistor series'), ST.chips(['E12', 'E24', 'E96'], ser, (v) => { ser = v; upd(); }));
       ST.live([vs, vf, ifc, cnt], upd);
-      root.append(h('div', { class: 'stack' }, h('div', { class: 'grid2' }, field('Supply (V)', vs), field('LED voltage (V)', vf)), cp, h('div', { class: 'grid2' }, field('LED current', ifc, 'Like 20m for 20 mA'), field('Number of LEDs', cnt)), m, out));
+      root.append(h('div', { class: 'stack' }, h('div', { class: 'grid2' }, field('Supply (V)', vs), field('LED voltage (V)', vf)), cp, h('div', { class: 'grid2' }, field('LED current', ifc, 'Like 20m for 20 mA'), field('Number of LEDs', cnt)), m, sr, out, ST.ref('Typical LED voltage drop', [['#e0603a', 'Red', '1.8 to 2.2 V'], ['#e0b02a', 'Yellow, amber', '2.0 to 2.2 V'], ['#2e9c5a', 'Green', '2.0 to 3.2 V'], ['#4f7fe8', 'Blue', '2.8 to 3.4 V'], [null, 'White', '2.8 to 3.4 V'], [null, 'Infrared', '1.2 to 1.6 V']], 'Use the figure from the datasheet when you have it. The supply must be higher than the LED voltage, with a little spare.')));
     },
   });
 
@@ -284,10 +285,10 @@
 
   /* ================= Inductor ================= */
   register({
-    id: 'inductor', name: 'Inductor', desc: 'Code, reactance, resonance, combine', cat: 'elec', icon: 'coil',
+    id: 'inductor', name: 'Inductor', desc: 'Code, colour bands, reactance, resonance', cat: 'elec', icon: 'coil',
     keywords: 'coil henry reactance resonant frequency lc series parallel code microhenry',
     how: {
-      steps: ['Pick Code, Reactance, Resonance or Combine.', 'Code: type the marking such as 101 (100 µH) or 4R7. Reactance: enter the inductance and a frequency.', 'Resonance: enter an inductor and capacitor to find where they ring together.'],
+      steps: ['Pick Code, Colour bands, Reactance, Resonance or Combine.', 'Code: type the marking such as 101 (100 µH) or 4R7. Reactance: enter the inductance and a frequency.', 'Resonance: enter an inductor and capacitor to find where they ring together.'],
       tip: 'Small inductors are marked the same way as capacitors, but in microhenries. 101 is 10 followed by 1 zero, which is 100 µH.',
     },
     render(root) {
@@ -344,8 +345,43 @@
         };
         t.addEventListener('input', upd); upd(); return [field('Inductor values', t), out];
       }
-      const s = seg([['code', 'Code'], ['react', 'Reactance'], ['res', 'Resonance'], ['comb', 'Combine']], mode, (x) => { mode = x; kv.indMode = x; ST.store.save(); mount(); });
-      function mount() { body.replaceChildren(...({ code, react, res: reson, comb }[mode])()); }
+      function bands() {
+        const COL = [['Black', 0, '#222'], ['Brown', 1, '#7a4a21'], ['Red', 2, '#d3392b'], ['Orange', 3, '#ef8a1f'], ['Yellow', 4, '#f1d12a'], ['Green', 5, '#2e9c5a'], ['Blue', 6, '#3f6fd6'], ['Violet', 7, '#8a4fc2'], ['Grey', 8, '#8f969b'], ['White', 9, '#f2f2f2'], ['Gold', 'g', '#c9a227'], ['Silver', 's', '#bfc5c9']];
+        const TOL = { Brown: 1, Red: 2, Green: 0.5, Blue: 0.25, Violet: 0.1, Grey: 0.05, Gold: 5, Silver: 10 };
+        let nb = kv.indBandN || 4; kv.indBands = kv.indBands || {};
+        const host = h('div', { class: 'stack' }), out = h('div', { class: 'card' });
+        const names = COL.map((c) => c[0]);
+        function paint() {
+          const sel = kv.indBands[nb] || (nb === 3 ? ['Red', 'Violet', 'Brown'] : nb === 4 ? ['Brown', 'Black', 'Brown', 'Silver'] : ['Silver', 'Brown', 'Black', 'Brown', 'Gold']);
+          kv.indBands[nb] = sel; ST.store.save();
+          const labs = nb === 3 ? ['Band 1', 'Band 2', 'Multiplier'] : nb === 4 ? ['Band 1', 'Band 2', 'Multiplier', 'Tolerance'] : ['Wide band', 'Band 1', 'Band 2', 'Multiplier', 'Tolerance'];
+          host.replaceChildren(...labs.map((l, i) => { const e = ST.select(names.map((n) => [n, n]), sel[i]); e.addEventListener('change', () => { sel[i] = e.value; ST.store.save(); calc(); }); return h('div', { class: 'row', style: 'align-items:center;padding:4px 0' }, h('i', { class: 'dot', style: 'background:' + COL.find((c) => c[0] === sel[i])[2] + ';width:22px;height:22px' }), field(l, e)); }));
+          calc();
+        }
+        function calc() {
+          const sel = kv.indBands[nb].slice(); let wide = false;
+          if (nb === 5) { wide = sel.shift() === 'Silver'; }
+          const by = (n) => COL.find((c) => c[0] === n)[1];
+          const d1 = by(sel[0]), d2 = by(sel[1]); let uH, tol;
+          const multOf = (n) => { const v = by(n); return v === 'g' ? 0.1 : v === 's' ? 0.01 : 10 ** v; };
+          if (typeof d1 !== 'number') return out.replaceChildren(warn('The first band must be a number colour, not gold or silver.'));
+          if (nb === 3 && d2 === 'g') { // red, gold, violet = 2.7 uH
+            const d3 = by(sel[2]); if (typeof d3 !== 'number') return out.replaceChildren(warn('After the decimal point gold, the next band must be a number colour.'));
+            uH = +(d1 + '.' + d3); tol = 20;
+          } else {
+            if (typeof d2 !== 'number') return out.replaceChildren(warn('The second band must be a number colour here.'));
+            uH = (d1 * 10 + d2) * multOf(sel[2]); tol = nb === 3 ? 20 : TOL[sel[3]];
+            if (nb !== 3 && tol === undefined) return out.replaceChildren(warn('The tolerance band is usually gold, silver, brown or red.'));
+          }
+          if (nb === 5 && !wide) return out.replaceChildren(warn('A 5-band inductor starts with a wide silver band. Set the first colour to Silver.'));
+          const H = uH * 1e-6;
+          out.replaceChildren(rows(['Inductance', E(H, 'H')], [['In microhenries', M.fmt(uH, 8) + ' µH'], ['Tolerance', '±' + tol + '%'], ['Range', E(H * (1 - tol / 100), 'H') + ' to ' + E(H * (1 + tol / 100), 'H')]]));
+        }
+        paint();
+        return [seg([['3', '3 bands'], ['4', '4 bands'], ['5', '5 bands']], String(nb), (x) => { nb = +x; kv.indBandN = nb; ST.store.save(); paint(); }), host, out, ST.ref('How it reads', [[null, 'Number colours', 'Black 0 … White 9'], [null, 'Gold between digits', 'Decimal point'], [null, 'Multiplier gold, silver', '×0.1, ×0.01'], [null, 'Three bands', '±20%'], [null, 'Gold, silver tolerance', '±5%, ±10%']], 'Values are in microhenries, so red, red, red is 2.2 mH. A wide silver band at the start marks a 5-band inductor. Each band count remembers its own colours.')];
+      }
+      const s = seg([['code', 'Code'], ['bands', 'Colour bands'], ['react', 'Reactance'], ['res', 'Resonance'], ['comb', 'Combine']], mode, (x) => { mode = x; kv.indMode = x; ST.store.save(); mount(); });
+      function mount() { body.replaceChildren(...({ code, bands, react, res: reson, comb }[mode])()); }
       root.append(h('div', { class: 'stack' }, s, body)); mount();
     },
   });
@@ -388,7 +424,23 @@
         out.replaceChildren(rows(['AWG ' + awgName(n), M.fmt(d, 4) + ' mm'], [...list, ...extra]), warn('Current figures are rough guides for copper wire at room temperature. They are not a safety rating.'));
       };
       ST.live([g, len, amp, vs, lim], upd);
-      root.append(h('div', { class: 'stack' }, field('AWG size', g, 'Type 0000 for 4/0, 000 for 3/0.'), h('div', { class: 'grid2' }, field('Run length (m, one way)', len), field('Current (A)', amp), field('Supply (V)', vs), field('Allowed drop (%)', lim)), out));
+      const tableBtn = h('button', { type: 'button', class: 'btn ghost block', onclick: () => {
+        const cur = awgNum(g.value); const rowsArr = [];
+        for (let n = -3; n <= 40; n++) { const d = awgDia(n), A = area(n); rowsArr.push([(n === cur ? '▶ ' : '') + awgName(n), M.fmt(d, 4), M.fmt(A, 4), M.fmt(A * 1.9735, 4), M.fmt(rPerM(n) * 1000, 4), M.fmt(rPerM(n) * 304.8, 4)]); }
+        ST.sheet('AWG table', h('div', { class: 'stack' }, h('p', { class: 'note', style: 'margin:0' }, 'Every 3 gauges halves the area. Copper at 20 °C. Current ratings are not shown here because they depend on insulation, bundling and temperature.'),
+          ST.table(['AWG', 'mm', 'mm²', 'kcmil', 'Ω/km', 'Ω/1000 ft'], rowsArr)));
+      } }, 'Show the full table, 4/0 to 40');
+      const fu = ST.select([['mm', 'Diameter, mm'], ['in', 'Diameter, inch'], ['mm2', 'Area, mm²'], ['kcmil', 'Area, kcmil']], 'mm'), fv = tin('e.g. 1.0', '', 'Size to find'), fo = h('p', { class: 'note', style: 'margin:0' });
+      const find = () => {
+        const x = Number(fv.value); if (!(x > 0)) { fo.textContent = 'Type a size to find the closest AWG.'; return; }
+        const dmm = fu.value === 'mm' ? x : fu.value === 'in' ? x * 25.4 : Math.sqrt((4 * (fu.value === 'mm2' ? x : x * 0.50671)) / Math.PI);
+        const n = Math.round(36 - (39 * Math.log(dmm / 0.127)) / Math.log(92));
+        if (n < -3 || n > 40) { fo.textContent = 'Outside the AWG range, 0000 to 40.'; return; }
+        fo.textContent = `Closest is AWG ${awgName(n)}: ${M.fmt(awgDia(n), 4)} mm, ${M.fmt(area(n), 4)} mm².`;
+      };
+      fv.addEventListener('input', find); fu.addEventListener('change', find); find();
+      root.append(h('div', { class: 'stack' }, field('AWG size', g, 'Type 0000 for 4/0, 000 for 3/0.'), h('div', { class: 'grid2' }, field('Run length (m, one way)', len), field('Current (A)', amp), field('Supply (V)', vs), field('Allowed drop (%)', lim)), out, tableBtn,
+        h('div', { class: 'h2', style: 'margin:0' }, 'Find a gauge'), h('div', { class: 'grid2' }, field('Measured as', fu), field('Size', fv)), fo));
     },
   });
 })();

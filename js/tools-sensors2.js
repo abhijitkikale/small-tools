@@ -3,7 +3,7 @@
   'use strict';
   const { h, rows, register, seg, field, btn, ref } = ST;
   const X = ST.sx;
-  const { runner, askMotion, f1, meanEl, silence, canvas, trace, geo, css } = X;
+  const { runner, askMotion, f1, meanEl, silence, canvas, trace, geo, css, openTorch } = X;
   const kv = ST.store.data.kv;
   const camStream = (facing) => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('unsupported');
@@ -115,7 +115,7 @@
       const zOut = h('b', {}, '1×'); const zr = h('div', { class: 'slider wide' }, h('span', {}, 'Zoom'), zIn, zOut);
       const fs = seg(FILT, filter, (v) => { filter = v; kv.magFilter = v; ST.store.save(); if (still) render(still, still.width, still.height); });
       const fz = btn('Freeze', () => { frozen = !frozen; fz.textContent = frozen ? 'Unfreeze' : 'Freeze'; }, 'ghost');
-      const tb = btn('Torch', async () => { if (!track) return ST.toast('Start the camera first'); const caps = track.getCapabilities ? track.getCapabilities() : {}; if (!caps.torch) return ST.toast('This phone cannot switch the flash from a web page'); torchOn = !torchOn; try { await track.applyConstraints({ advanced: [{ torch: torchOn }] }); } catch (e) { torchOn = false; } tb.textContent = torchOn ? 'Torch off' : 'Torch'; }, 'ghost');
+      const tb = btn('Torch', async () => { if (!track) return ST.toast('Start the camera first'); torchOn = !torchOn; try { await track.applyConstraints({ advanced: [{ torch: torchOn }] }); } catch (e) { torchOn = false; ST.toast('This phone or browser does not let a web page switch the flash'); } tb.textContent = torchOn ? 'Torch off' : 'Torch'; }, 'ghost');
       const file = h('input', { type: 'file', accept: 'image/*', class: 'hidden' });
       file.addEventListener('change', () => {
         const f = file.files && file.files[0]; if (!f) return; run.stop(); const url = URL.createObjectURL(f), img = new Image();
@@ -147,20 +147,20 @@
     },
     render(root) {
       let via = kv.morseVia || 'screen', wpm = kv.morseWpm || 8, repeat = false, timer = null, playing = false, track = null, stream = null, ac = null, osc = null;
-      const msg = h('input', { class: 'inp', type: 'text', value: kv.morseMsg || 'SOS', maxlength: 60, autocapitalize: 'characters', autocomplete: 'off', 'aria-label': 'Message' });
+      const msg = h('input', { class: 'inp msg', type: 'text', value: kv.morseMsg || 'SOS', maxlength: 60, autocapitalize: 'characters', autocomplete: 'off', 'aria-label': 'Message' });
       const code = h('div', { class: 'card mono-big' }), meanMo = meanEl();
       const overlay = h('div', { class: 'screen-light morse-ov hidden', role: 'button', tabindex: 0, 'aria-label': 'Stop signalling' }, h('span', {}, 'Tap to stop'));
       const upd = () => { kv.morseMsg = msg.value; ST.store.save(); const m = toMorse(msg.value); code.replaceChildren(h('div', { class: 'hint' }, 'In Morse code'), h('div', { class: 'mono-line' }, m || '—')); const secs = m ? frames(m, 1200 / wpm).reduce((a, f) => a + f[1], 0) / 1000 : 0; meanMo.textContent = m ? 'About ' + f1(secs, 0) + ' seconds to send at ' + wpm + ' words a minute.' : 'Type letters or numbers.'; };
       const presets = h('div', { class: 'chips' }, ['SOS', 'HELP', 'DANGER'].map((p) => h('button', { type: 'button', class: 'chip', onclick: () => { msg.value = p; upd(); } }, p)));
       const out = (on) => {
         if (via === 'screen') { overlay.style.background = on ? '#fff' : '#000'; overlay.style.color = on ? '#555' : '#888'; }
-        else if (via === 'torch' && track) track.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {});
+        else if (via === 'torch' && track) track.set(on);
         else if (via === 'sound' && ac) { if (on) { osc = ac.createOscillator(); const g = ac.createGain(); g.gain.value = 0.15; osc.frequency.value = 650; osc.connect(g).connect(ac.destination); osc.start(); } else if (osc) { osc.stop(); osc = null; } }
       };
       async function send() {
         if (playing) return stopAll();
         const m = toMorse(msg.value); if (!m) return ST.toast('Type a message first');
-        if (via === 'torch') { try { stream = await camStream('environment'); track = stream.getVideoTracks()[0]; const caps = track.getCapabilities ? track.getCapabilities() : {}; if (!caps.torch) { stream.getTracks().forEach((x) => x.stop()); stream = track = null; via = 'screen'; ST.toast('This phone cannot switch the flash, using the screen'); vseg.set('screen'); } } catch (e) { via = 'screen'; ST.toast('Camera not available, using the screen'); vseg.set('screen'); } }
+        if (via === 'torch') { try { track = await openTorch(); } catch (e) { track = null; via = 'screen'; ST.toast('The flash cannot be switched from this browser, using the screen instead'); vseg.set('screen'); } }
         if (via === 'sound') { ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); }
         if (via === 'screen') { overlay.classList.remove('hidden'); out(false); }
         playing = true; sendB.textContent = 'Stop';
@@ -171,7 +171,7 @@
       function stopAll() {
         playing = false; clearTimeout(timer); out(false); sendB.textContent = 'Send';
         if (osc) { try { osc.stop(); } catch (e) { /* ignore */ } osc = null; } if (ac) { ac.close(); ac = null; }
-        if (stream) { stream.getTracks().forEach((x) => x.stop()); stream = track = null; } overlay.classList.add('hidden');
+        if (track) { track.stop(); track = null; } overlay.classList.add('hidden');
       }
       overlay.addEventListener('click', stopAll);
       const vseg = seg([['torch', 'Torch'], ['screen', 'Screen'], ['sound', 'Sound']], via, (v) => { via = v; kv.morseVia = v; ST.store.save(); }); vseg.set = (v) => vseg.querySelectorAll('.seg-b').forEach((b) => b.classList.toggle('on', b.textContent.toLowerCase() === v));
@@ -209,10 +209,15 @@
         if (p === 'sos') { const u = ms / 2, fr = []; frames(toMorse('SOS'), u).forEach((f) => fr.push([f[0] ? '#fff' : '#000', f[1]])); return fr.map((f) => [f[0], '', '', f[1]]); }
         const d = P[p], k = d[3] || 1; return d[2].map((f) => [f[0], f[1], f[2], ms * k]);
       }
+      const ARROW = { '⬅': '5,30 45,4 45,20 95,20 95,40 45,40 45,56', '➡': '95,30 55,4 55,20 5,20 5,40 55,40 55,56', '⬌': '2,30 30,4 30,20 70,20 70,4 98,30 70,56 70,40 30,40 30,56' };
+      function setSym(t, color) {
+        if (ARROW[t]) { sym.innerHTML = '<svg viewBox="0 0 100 60" style="width:96vw;height:64vh" aria-hidden="true"><polygon points="' + ARROW[t] + '" fill="' + color + '"/></svg>'; }
+        else { sym.textContent = t; sym.style.color = color; }
+      }
       async function start() {
         const fr = frameSet(pat); let i = 0; ov.classList.remove('hidden'); try { if (navigator.wakeLock) { const l = await navigator.wakeLock.request('screen'); rel = () => l.release().catch(() => {}); } } catch (e) { /* ignore */ }
         if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
-        const go = () => { const f = fr[i % fr.length]; i++; ov.style.background = f[0]; sym.textContent = f[1]; sym.style.color = f[2]; timer = setTimeout(go, f[3]); }; go();
+        const go = () => { const f = fr[i % fr.length]; i++; ov.style.background = f[0]; setSym(f[1], f[2]); timer = setTimeout(go, f[3]); }; go();
       }
       function stop() { clearTimeout(timer); ov.classList.add('hidden'); if (rel) { rel(); rel = null; } if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
       ov.addEventListener('click', stop);
@@ -243,6 +248,8 @@
       });
       const z = h('input', { type: 'range', min: 1, max: 4, step: 0.1, value: 1, 'aria-label': 'Zoom' }), zo = h('b', {}, '1×');
       z.addEventListener('input', () => { zoom = +z.value; video.style.transform = 'scaleX(-1) scale(' + zoom + ')'; zo.textContent = tag.textContent = f1(zoom, 1).replace('.0', '') + '×'; });
+      const exitRing = h('button', { type: 'button', class: 'btn ring-exit', onclick: () => rb.click() }, 'Ring light off');
+      view.append(exitRing);
       const rb = btn('Ring light', () => { ring = !ring; view.classList.toggle('ring-on', ring); rb.textContent = ring ? 'Ring light off' : 'Ring light'; }, 'ghost');
       const fz = btn('Freeze', () => { frozen = !frozen; if (frozen) video.pause(); else video.play(); fz.textContent = frozen ? 'Unfreeze' : 'Freeze'; }, 'ghost');
       const table = ref('Lighting tips', [[null, 'Face a window', 'soft, even daylight'], [null, 'Light behind you', 'makes your face dark'], [null, 'Ring light', 'adds soft white light at close range'], [null, 'Overhead light', 'casts shadows under the eyes']], 'The picture is flipped like a mirror, so left and right match what you are used to seeing.');

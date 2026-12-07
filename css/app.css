@@ -395,7 +395,7 @@ canvas.plot { display: block; width: 100%; border: 1.5px solid var(--rule); bord
 .cross-big::after { top: 50%; left: -10px; right: -10px; height: 2px; margin-top: -1px; }
 .slider.wide { display: flex; align-items: center; gap: 12px; } .slider.wide input { flex: 1; } .slider.wide b { min-width: 48px; text-align: right; }
 .mono-big { text-align: center; } .mono-line { font: 700 22px/1.5 var(--mono, monospace); letter-spacing: .12em; word-break: break-word; }
-.inp { width: 100%; box-sizing: border-box; font: inherit; padding: 12px; border: 1.5px solid var(--rule); border-radius: var(--r); background: var(--card, #fff); color: var(--ink); }
+.inp.msg { font: 600 20px var(--display); padding: 12px; border: 1.5px solid var(--rule); border-bottom: 2px solid var(--ink); border-radius: var(--r) var(--r) 0 0; background: var(--surface); color: var(--ink); }
 .screen-light.morse-ov, .flash-ov { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000; }
 .screen-light.morse-ov.hidden, .flash-ov.hidden { display: none; }
 .flash-sym { font-size: 30vmin; line-height: 1; font-weight: 800; }
@@ -422,3 +422,10 @@ canvas.proto, canvas.ruler-cv, canvas.meas-cv { position: relative; width: 100%;
 .update-bar span { flex: 1; font-weight: 600; }
 .update-bar .btn { min-height: 38px; }
 .update-bar .btn.ghost { background: transparent; color: inherit; border-color: rgba(255,255,255,.4); }
+
+.cam-wrap.mirror.ring-on { position: fixed; inset: 0; z-index: 100; border-radius: 0; aspect-ratio: auto; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: none; }
+.cam-wrap.mirror.ring-on .cam { flex: none; width: 70vw; height: 56vh; border-radius: 30px; }
+.cam-wrap.mirror.ring-on .cam-tag { display: none; }
+.ring-exit { display: none; }
+.cam-wrap.mirror.ring-on .ring-exit { display: block; position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); }
+.flash-sym { font-size: 70vmin; }

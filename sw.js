@@ -1,7 +1,8 @@
 // Small Tools service worker: caches the app files so it opens offline after the first visit.
 // Strategy: serve from cache, refresh the cache in the background (updates show on the next open).
 // Bump CACHE when you add or rename files.
-const CACHE = 'small-tools-v8';
+
+const CACHE = 'small-tools-v9';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/app.css',

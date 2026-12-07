@@ -47,6 +47,19 @@
     'Start camera': ['Look through the camera', 'The picture is processed live on this phone and never saved or sent. You will be asked to allow the camera.'],
     'Start metal finder': ['Find iron, steel and magnets', 'Uses the magnetic sensor while this screen is open. Nothing is recorded or sent.'],
   };
+  // Opens the rear camera and checks the flash can really be switched. Resolves {set, stop}; rejects with a clear message.
+  async function openTorch() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('unsupported');
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
+    const track = stream.getVideoTracks()[0];
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.srcObject = stream; v.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none'; document.body.append(v);
+    try { await v.play(); } catch (e) { /* some browsers still allow the torch */ }
+    await new Promise((r) => setTimeout(r, 400)); // some phones only report the flash once the camera is running
+    const set = (on) => track.applyConstraints({ advanced: [{ torch: on }] }).catch(() => track.applyConstraints({ torch: on }));
+    const stop = () => { try { set(false); } catch (e) { /* ignore */ } stream.getTracks().forEach((x) => x.stop()); v.remove(); };
+    try { await set(true); await set(false); } catch (e) { stop(); const er = new Error('This phone or browser does not let a web page switch the flash. Chrome on Android usually does; iPhone browsers do not. Use Screen light instead.'); er.name = 'x'; throw er; }
+    return { set, stop };
+  }
   function runner(o) {
     let stopFn = null, running = false, rel = null;
     const intro = INTRO[o.label] || o.intro;
@@ -566,11 +579,11 @@
       tip: 'Android Chrome can switch the flash. iPhone Safari cannot, so use Screen light there. Flashing lights can trigger seizures in some people, so use Strobe with care.',
     },
     render(root) {
-      let mode = 'steady', track = null, timer = null, on = false, hz = 4;
-      const set = async (v) => { on = v; try { await track.applyConstraints({ advanced: [{ torch: v }] }); } catch (e) { /* ignore */ } };
+      let mode = 'steady', track = null, timer = null, on = false, hz = 4, tr = null;
+      const set = async (v) => { on = v; try { await tr.set(v); } catch (e) { /* ignore */ } };
       const clear = () => { clearTimeout(timer); timer = null; };
       function pattern() {
-        clear(); if (!track) return;
+        clear(); if (!tr) return;
         if (mode === 'steady') return set(true);
         if (mode === 'strobe') { const tick = () => { set(!on); timer = setTimeout(tick, 500 / hz); }; return tick(); }
         const U = 220;
@@ -583,12 +596,9 @@
       const run = runner({
         what: 'the camera flash', label: 'Start torch',
         async start(api) {
-          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('unsupported');
-          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
-          track = stream.getVideoTracks()[0]; const caps = track.getCapabilities ? track.getCapabilities() : {};
-          if (!caps.torch) { stream.getTracks().forEach((x) => x.stop()); track = null; const e = new Error('This phone cannot switch the flash from a web page. Use Screen light below.'); e.name = 'x'; throw e; }
+          tr = await openTorch();
           pattern();
-          return () => { clear(); if (track) { set(false); } stream.getTracks().forEach((x) => x.stop()); track = null; };
+          return () => { clear(); if (tr) { tr.stop(); tr = null; } };
         },
       });
       const ms = seg([['steady', 'Steady'], ['sos', 'SOS'], ['strobe', 'Strobe']], mode, (v) => { mode = v; hzRow.classList.toggle('hidden', v !== 'strobe'); pattern(); });
@@ -720,5 +730,5 @@
       return () => { run.stop(); ro.disconnect(); };
     },
   });
-  ST.sx = { runner, askMotion, explain, wake, trace, canvas, f1, meanEl, silence, card, FULL, hav, bearing, fdist, geo, toHsl, isIOS, css, warn };
+  ST.sx = { openTorch, runner, askMotion, explain, wake, trace, canvas, f1, meanEl, silence, card, FULL, hav, bearing, fdist, geo, toHsl, isIOS, css, warn };
 })();

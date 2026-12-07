@@ -341,3 +341,8 @@ textarea.inp { resize: vertical; min-height: 64px; }
 .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 10px; vertical-align: -1px; }
 .ref-row.on { background: var(--inset); box-shadow: inset 4px 0 0 var(--tape); margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
 .ref-row span { min-width: 0; }
+
+.update-bar { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 90; display: flex; align-items: center; gap: 8px; background: var(--ink); color: var(--surface, #fff); padding: 10px 12px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+.update-bar span { flex: 1; font-weight: 600; }
+.update-bar .btn { min-height: 38px; }
+.update-bar .btn.ghost { background: transparent; color: inherit; border-color: rgba(255,255,255,.4); }

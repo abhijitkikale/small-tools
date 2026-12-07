@@ -1,7 +1,7 @@
 // Small Tools service worker: caches the app files so it opens offline after the first visit.
 // Strategy: serve from cache, refresh the cache in the background (updates show on the next open).
 // Bump CACHE when you add or rename files.
-const CACHE = 'small-tools-v6';
+const CACHE = 'small-tools-v7';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/app.css',
@@ -10,8 +10,10 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
 });
+
+self.addEventListener('message', (e) => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(

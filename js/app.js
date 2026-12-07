@@ -159,9 +159,22 @@
 
   /* ---------- Offline: cache the app files after the first visit ---------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const had = !!navigator.serviceWorker.controller; let reloaded = false;
-    // When a newer version has taken over, reload once so the new tools appear straight away.
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
-    navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => { /* offline mode is optional */ });
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloading) { reloading = true; location.reload(); } });
+    // A new version waits until the person taps Update, like the gym app: nothing changes under them mid-use.
+    const offer = (reg) => {
+      if (!reg.waiting || !navigator.serviceWorker.controller || document.getElementById('update-bar')) return;
+      const bar = h('div', { id: 'update-bar', class: 'update-bar', role: 'status' }, h('span', {}, 'A new version is ready.'),
+        h('button', { type: 'button', class: 'btn sm', onclick: () => reg.waiting && reg.waiting.postMessage('SKIP_WAITING') }, 'Update'),
+        h('button', { type: 'button', class: 'btn ghost sm', onclick: () => bar.remove() }, 'Later'));
+      document.body.append(bar);
+    };
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      offer(reg);
+      reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') offer(reg); }); });
+      const check = () => reg.update().then(() => offer(reg)).catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 60 * 60 * 1000);
+    }).catch(() => { /* offline mode is optional */ });
   }
 })();

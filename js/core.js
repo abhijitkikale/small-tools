@@ -11,8 +11,13 @@
     conv: { name: 'Convert' },
     math: { name: 'Maths' },
     elec: { name: 'Electronics' },
+    dir: { name: 'Direction & tilt' },
+    mov: { name: 'Motion' },
+    snd: { name: 'Sound' },
+    where: { name: 'Location' },
+    cam: { name: 'Camera & light' },
   };
-  ST.catOrder = ['calc', 'math', 'elec', 'prod', 'text', 'conv'];
+  ST.catOrder = ['calc', 'math', 'elec', 'dir', 'mov', 'snd', 'where', 'cam', 'prod', 'text', 'conv'];
 
   /* ---------- Icons (24x24 stroke paths, drawn for this project) ---------- */
   const T = (x, y, size, s) =>
@@ -67,6 +72,19 @@
     cap: '<path d="M2 12h8M14 12h8M10 5v14M14 5v14"/>',
     coil: '<path d="M2 15h3a3 3 0 0 1 6 0 3 3 0 0 1 6 0h5"/><path d="M5 15a3 3 0 0 1 3-6M11 15a3 3 0 0 1 3-6M17 15a3 3 0 0 1 3-6" opacity=".0"/>',
     wire: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    where: { name: 'Location' },
+    compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    level: '<rect x="2" y="8" width="20" height="8" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M7 8v3M17 8v3"/>',
+    tilt: '<path d="M3 19h18M5 19l12-9"/><path d="M9 19a5 5 0 0 0-1-3"/>',
+    motion: '<path d="M3 12h3l2-6 4 12 3-9 2 3h4"/>',
+    steps: '<path d="M8 3c2 0 3 2 3 4s-1 3-3 3-3-1-3-3 1-4 3-4zM16 12c2 0 3 2 3 4s-1 5-3 5-3-1-3-3 1-6 3-6z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    pitch: '<path d="M3 12h2M7 7v10M11 4v16M15 8v8M19 10v4"/>',
+    speed: '<path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/>',
+    where: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    torch: '<path d="M8 3h8l-1 6H9zM9 9l-1 12h8l-1-12M12 13v3"/>',
+    swatch: '<circle cx="9" cy="9" r="5"/><circle cx="15" cy="9" r="5"/><circle cx="12" cy="15" r="5"/>',
+    magnet: '<path d="M6 3v9a6 6 0 0 0 12 0V3h-4v9a2 2 0 0 1-4 0V3zM6 7h4M14 7h4"/>',
     toolbox: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18M11 13v2h2v-2"/>',
   };
   ST.icon = (name, size) => {

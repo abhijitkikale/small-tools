@@ -21,19 +21,21 @@
   ST.install = { standalone, hasPrompt: () => !!deferred };
 
   /* ---------- privacy ---------- */
-  const PRIVACY_VERSION = 1; // bump when the wording changes in a way people should read again
+  const PRIVACY_VERSION = 2; // bump when the wording changes in a way people should read again
   ST.privacyAccepted = () => (store.data.privacyV || 0) >= PRIVACY_VERSION;
 
   const know = (lead, text) => h('li', {}, h('b', {}, lead), h('span', {}, text));
   const privacyNodes = () => [
-    h('h2', {}, 'Nothing you enter is shared'),
-    h('p', {}, 'Small Tools runs on your phone. The numbers, text and settings you use here stay on this phone. They are not sent to anyone, including the person who made the app. There are no accounts, no tracking and no ads.'),
+    h('h2', {}, 'Your data stays on your phone'),
+    h('p', {}, 'Small Tools runs on your phone. What you type, and what the sensor tools read from your camera, microphone, motion and location, stays on this phone. Nothing is recorded, saved or sent to anyone, including the person who made the app. There are no accounts, no tracking and no ads.'),
     h('h3', {}, 'Good to know'),
     h('ul', { class: 'know' },
       know('Works offline', 'After your first visit the app opens without internet, and it makes no network requests while you use it.'),
+      know('Sensors ask first', 'Your phone asks permission before the camera, microphone or location is used, and only when you open a tool that needs it. You can say no and the other tools still work. Sensors switch off when you leave the tool.'),
       know('Saved on this phone', 'Pins, your counter, calculator history and theme are kept in this browser only. Clearing browser data or uninstalling the app erases them.'),
       know('The website', 'The app files come from a website (GitHub Pages). It can see that your phone downloaded the app, but never what you type or calculate.'),
       know('Passwords and hashes', 'They are made on your phone and are never stored or sent.'),
+      know('Camera and microphone', 'The picture and sound are processed live on your phone and are never kept or uploaded.'),
       know('Copy buttons', 'They put text on your clipboard only when you tap them.')),
   ];
 
@@ -54,7 +56,7 @@
       h('button', { type: 'button', class: 'btn block', onclick: () => {
         if (acceptRequired) { store.data.privacyV = PRIVACY_VERSION; store.save(); }
         onDone();
-      } }, acceptRequired ? 'I understand' : 'Close')], 'Nothing you enter is shared');
+      } }, acceptRequired ? 'I understand' : 'Close')], 'Your data stays on your phone');
   }
 
   function installStep(g, onDone) {

@@ -1,7 +1,9 @@
 # Small Tools
 
-A pocket toolbox of 34 small utilities that works offline and keeps everything on your phone.
-No account, no ads, no tracking, no network requests.
+A pocket toolbox of 57 tools that works offline and keeps everything on your phone: calculators, converters, maths, electronics, and 23 phone-sensor tools (compass, level, protractor, ruler, sound meter, magnifier and more).
+No account, no ads, no tracking, no network requests. Everything is free.
+
+Sensor tools ask permission only when you open them, process everything live on the phone, and were tested with simulated events (not yet on a real phone). Browsers cannot read the barometer, so Altitude uses GPS height, and iPhone web pages have no magnetometer or torch control.
 
 Live: https://abhijitkikale.github.io/small-tools/
 

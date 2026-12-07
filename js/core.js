@@ -255,6 +255,12 @@
     list.forEach(([l, v]) => f.append(h('div', { class: 'row' }, h('span', {}, l), h('b', {}, v))));
     return f;
   };
+  ST.ref = (title, items, note) => {
+    const rowsEl = items.map(([dot, label, val]) => h('div', { class: 'row ref-row' }, h('span', {}, dot ? h('i', { class: 'dot', style: 'background:' + dot }) : null, label), h('b', {}, val)));
+    const el = h('div', { class: 'ref stack' }, h('div', { class: 'h2' }, title), h('div', { class: 'card ref-card' }, ...rowsEl), note ? h('p', { class: 'note' }, note) : null);
+    el.mark = (i) => rowsEl.forEach((r, j) => r.classList.toggle('on', j === i));
+    return el;
+  };
   ST.live = (els, fn) => { els.forEach((e) => e.addEventListener('input', fn)); fn(); };
   ST.btn = (label, onclick, cls) => h('button', { type: 'button', class: 'btn ' + (cls || ''), onclick }, label);
 })();

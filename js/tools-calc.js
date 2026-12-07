@@ -1,7 +1,7 @@
 /* Small Tools - calculators: Percentage, BMI, GST/VAT, Tip & Split, Discount, Loan & EMI, Age, Date */
 (function () {
   'use strict';
-  const { h, fmt, num, field, input, seg, chips, rows, live, register, pad, parseDate, todayISO, dstr } = ST;
+  const { h, fmt, num, field, input, seg, chips, rows, live, register, pad, parseDate, todayISO, dstr, ref } = ST;
 
   /* ---------- Percentage ---------- */
   register({
@@ -63,13 +63,16 @@
       const metric = h('div', { class: 'grid2' }, field('Height (cm)', cm), field('Weight (kg)', kg));
       const imp = h('div', { class: 'stack hidden' }, h('div', { class: 'grid2' }, field('Height (ft)', ft), field('Height (in)', inch)), field('Weight (lb)', lb));
       const out = h('div', { class: 'card' });
+      const BANDS = [['#4f7fe8', 'Underweight', 'Under 18.5', 0], ['#2e9c5a', 'Healthy weight', '18.5 to 24.9', 18.5], ['#e0b02a', 'Overweight', '25 to 29.9', 25], ['#e88a3a', 'Obese class I', '30 to 34.9', 30], ['#e0603a', 'Obese class II', '35 to 39.9', 35], ['#c2371d', 'Obese class III', '40 and over', 40]];
+      const table = ref('What the numbers mean', BANDS.map((b) => [b[0], b[1], b[2]]), 'These bands are for adults 18 and over, as set by the World Health Organization. For children and teenagers, BMI is read from BMI-for-age growth charts instead. Some health bodies use lower cut-offs for people of South Asian and East Asian background, where risk can rise from about 23. BMI is a screening estimate, not medical advice. It does not tell fat from muscle. Talk to a health professional about your weight.');
       function update() {
         let m, w;
         if (unit === 'metric') { m = num(cm) / 100; w = num(kg); }
         else { m = ((num(ft) || 0) * 12 + (num(inch) || 0)) * 0.0254; w = num(lb) * 0.45359237; }
-        if (!(m > 0.5 && m < 2.8 && w > 0)) { out.replaceChildren(h('p', { class: 'empty' }, 'Enter your height and weight to see your BMI.')); return; }
+        if (!(m > 0.5 && m < 2.8 && w > 0)) { table.mark(-1); out.replaceChildren(h('p', { class: 'empty' }, 'Enter your height and weight to see your BMI.')); return; }
         const b = w / (m * m);
-        const cat = b < 18.5 ? 'Underweight' : b < 25 ? 'Normal weight' : b < 30 ? 'Overweight' : 'Obese';
+        let bi = 0; BANDS.forEach((x, i) => { if (b >= x[3]) bi = i; });
+        const cat = BANDS[bi][1]; table.mark(bi);
         const k = unit === 'metric' ? 1 : 1 / 0.45359237;
         const u = unit === 'metric' ? 'kg' : 'lb';
         const pct = Math.max(0, Math.min(1, (b - 10) / 30)) * 100;
@@ -79,13 +82,14 @@
           rows(null, [
             ['Category', cat],
             ['Healthy range for your height', `${fmt(18.5 * m * m * k, 1)} – ${fmt(24.9 * m * m * k, 1)} ${u}`],
+            ...(b < 18.5 ? [['To reach healthy range', `gain ${fmt((18.5 * m * m - w) * k, 1)} ${u} or more`]] : b >= 25 ? [['To reach healthy range', `lose ${fmt((w - 24.9 * m * m) * k, 1)} ${u} or more`]] : [['Within healthy range', 'room to move ' + fmt((24.9 * m * m - w) * k, 1) + ' ' + u + ' up or ' + fmt((w - 18.5 * m * m) * k, 1) + ' ' + u + ' down']]),
           ]));
       }
       root.append(
         seg([['metric', 'Metric'], ['imperial', 'Imperial']], unit, (v) => {
           unit = v; metric.classList.toggle('hidden', v !== 'metric'); imp.classList.toggle('hidden', v === 'metric'); update();
         }),
-        metric, imp, out);
+        metric, imp, out, table);
       live([cm, kg, ft, inch, lb], update);
     },
   });

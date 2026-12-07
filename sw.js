@@ -2,11 +2,11 @@
 // Strategy: serve from cache, refresh the cache in the background (updates show on the next open).
 // Bump CACHE when you add or rename files.
 
-const CACHE = 'small-tools-v13';
+const CACHE = 'small-tools-v14';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/app.css',
-  'js/core.js', 'js/shared.js', 'js/mathlib.js', 'js/tools-money.js', 'js/tools-calculator.js', 'js/tools-math.js', 'js/tools-electronics.js', 'js/tools-extra.js', 'js/tools-sensors.js', 'js/tools-sensors2.js', 'js/tools-sensors3.js', 'js/onboarding.js', 'js/tools-calc.js', 'js/tools-prod.js', 'js/tools-text.js', 'js/tools-convert.js', 'js/app.js',
+  'js/core.js', 'js/shared.js', 'js/mathlib.js', 'js/tools-money.js', 'js/tools-calculator.js', 'js/tools-math.js', 'js/tools-electronics.js', 'js/tools-extra.js', 'js/tools-sensors.js', 'js/tools-sensors2.js', 'js/tools-sensors3.js', 'js/onboarding.js', 'js/tools-calc.js', 'js/tools-daily.js', 'js/tools-prod.js', 'js/tools-text.js', 'js/tools-convert.js', 'js/app.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
 ];
 

@@ -9,8 +9,10 @@
     prod: { name: 'Time & chance' },
     text: { name: 'Text & codes' },
     conv: { name: 'Convert' },
+    math: { name: 'Maths' },
+    elec: { name: 'Electronics' },
   };
-  ST.catOrder = ['calc', 'prod', 'text', 'conv'];
+  ST.catOrder = ['calc', 'math', 'elec', 'prod', 'text', 'conv'];
 
   /* ---------- Icons (24x24 stroke paths, drawn for this project) ---------- */
   const T = (x, y, size, s) =>
@@ -51,6 +53,20 @@
     ruler: '<rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 7v4M10 7v6M14 7v4M18 7v6"/>',
     pin: '<path d="M9 3h6l-1 6 3 3H7l3-3z"/><path d="M12 12v9"/>',
     chevron: '<path d="M9 6l6 6-6 6"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+    share: '<path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',
+    graph: '<path d="M3 3v18h18"/><path d="M6 16c3-9 6-9 8-4s3 3 5-5"/>',
+    matrix: '<path d="M8 4H5v16h3M16 4h3v16h-3"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01"/>',
+    quad: '<path d="M3 4c2 18 7 18 9 0M12 4c2 18 7 18 9 0" transform="translate(0 0) scale(1)"/><path d="M2 20h20"/>',
+    perm: T(2, 17, 12, 'nPr'),
+    comb: T(2, 17, 12, 'nCr'),
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    resistor: '<path d="M2 12h4l2-5 3 10 3-10 3 10 2-5h3"/>',
+    led: '<path d="M8 5v14l9-7zM18 5v14"/><path d="M12 3l2-2M16 4l2-2"/>',
+    cap: '<path d="M2 12h8M14 12h8M10 5v14M14 5v14"/>',
+    coil: '<path d="M2 15h3a3 3 0 0 1 6 0 3 3 0 0 1 6 0h5"/><path d="M5 15a3 3 0 0 1 3-6M11 15a3 3 0 0 1 3-6M17 15a3 3 0 0 1 3-6" opacity=".0"/>',
+    wire: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
     toolbox: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18M11 13v2h2v-2"/>',
   };
   ST.icon = (name, size) => {

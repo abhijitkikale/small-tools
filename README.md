@@ -1,6 +1,6 @@
 # Small Tools
 
-A pocket toolbox of 22 small utilities that works offline and keeps everything on your phone.
+A pocket toolbox of 34 small utilities that works offline and keeps everything on your phone.
 No account, no ads, no tracking, no network requests.
 
 Live: https://abhijitkikale.github.io/small-tools/
@@ -23,7 +23,9 @@ No build step, no dependencies.
 
 | Group | Tools |
 |---|---|
-| Calculate | Calculator, Percentage, BMI, GST / VAT, Tip & Split, Discount, Loan & EMI, Age, Date Calculator |
+| Calculate | Calculator (simple, scientific, calculus, coder), Percentage, BMI, GST / VAT, Tip & Split, Discount, Loan & EMI, Age, Date Calculator |
+| Maths | Graph lab, Linear equations, Quadratic, Cubic, Permutation, Combination |
+| Electronics | Ohm's law (+ combine, divider), Resistor colours, LED resistor, Capacitor code, Inductor, Wire gauge (AWG) |
 | Time & chance | Counter, Stopwatch, Timer, Decide (coin, dice, yes/no, list), Random Number |
 | Text & codes | Word Counter, Password Generator, Hash & Base64, Text Converter |
 | Convert | Unit Converter, Roman Numerals, Number to Words, Unix Timestamp |
@@ -39,7 +41,10 @@ sw.js                 offline cache (serves from cache, refreshes in the backgro
 icons/                app icons, drawn by scripts/make-icons.mjs
 css/app.css           design system: tokens, light and dark themes, components
 js/core.js            helpers, icons, storage, theme, shared form builders, tool registry
+js/mathlib.js         maths engine: parser, derivative, integral, limit, roots, plotting
 js/tools-*.js         one file per group; each tool is one register({...}) call
+js/onboarding.js      privacy notice and add-to-home-screen steps shown on first visit
+tests/                maths engine tests: node --test tests/
 js/app.js             router, Tools / Pinned / More tabs, tool screen, how-to sheet
 docs/design.md        design plan and review against the brief
 serve.js              tiny static server for local use
@@ -61,6 +66,4 @@ pick up new files.
 
 ## Next
 
-Sensor tools (Compass, Bubble Level, Torch, Sound Meter, Pedometer) need device permissions and are best
-added once this base has been tried on a phone. Also planned: QR generator, Morse converter, electronics
-calculators (Ohm's law, resistor colour code), more converters.
+See [docs/roadmap.md](docs/roadmap.md).

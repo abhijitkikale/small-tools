@@ -87,12 +87,11 @@
         row('Clear last used', 'Removes the “Last used” shortcut', () => { store.data.recent = []; store.save(); ST.toast('Cleared'); }),
         row('Unpin all tools', 'Empties Pinned', () => { store.data.fav = []; store.save(); ST.toast('All unpinned'); }),
         row('Erase everything', 'Pins, counter, theme and guides. This cannot be undone.', () => { if (confirm('Erase all Small Tools data on this phone?')) { localStorage.removeItem('smalltools.v1'); location.reload(); } })),
-      h('div', { class: 'h2' }, 'Install on your phone'),
-      h('p', { class: 'note' }, h('b', {}, 'Android (Chrome): '), 'open the browser menu and choose Install app.'),
-      h('p', { class: 'note' }, h('b', {}, 'iPhone (Safari): '), 'tap Share, then Add to Home Screen.'),
-      h('p', { class: 'note' }, 'After the first visit the app opens without internet.'),
-      h('div', { class: 'h2' }, 'About'),
-      h('p', { class: 'note' }, 'Small Tools 0.2. Everything runs on this phone. No account, no ads, no tracking, and no data leaves the device. Pins and the counter are kept in this browser, so clearing browser data erases them.'));
+      h('div', { class: 'h2' }, 'App'),
+      h('div', { class: 'list' },
+        row('Add to home screen', ST.install.standalone() ? 'Already installed on this phone' : 'Open it like a normal app, even offline', () => ST.showInstall()),
+        row('Nothing you enter is shared', 'Read how your data stays on this phone', () => ST.showPrivacy())),
+      h('p', { class: 'note', style: 'margin-top:18px' }, `Small Tools 0.4. ${ST.tools.length} tools. No account, no ads, no tracking, and no data leaves this phone.`));
   }
 
   /* ---------- Tool screen + how-to sheet ---------- */
@@ -156,6 +155,7 @@
   }
   window.addEventListener('hashchange', route);
   route();
+  ST.showWelcome(); // first open: privacy promise, then how to add to the home screen
 
   /* ---------- Offline: cache the app files after the first visit ---------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {

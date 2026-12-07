@@ -36,6 +36,7 @@
       know('The website', 'The app files come from a website (GitHub Pages). It can see that your phone downloaded the app, but never what you type or calculate.'),
       know('Passwords and hashes', 'They are made on your phone and are never stored or sent.'),
       know('Camera and microphone', 'The picture and sound are processed live on your phone and are never kept or uploaded.'),
+      know('Some tools may not work', 'This is a web app, not an installed phone app. A tool that needs a sensor your phone does not have (for example a compass, barometer, light sensor or flash), or a browser that blocks it, will say so or show nothing. Results are estimates, not certified instruments.'),
       know('Copy buttons', 'They put text on your clipboard only when you tap them.')),
   ];
 

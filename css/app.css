@@ -77,7 +77,9 @@ p { margin: 8px 0; }
 .mark { width: 44px; height: 44px; border-radius: var(--r); background: var(--tape); color: var(--on-tape); display: grid; place-items: center; flex: none; box-shadow: 0 3px 0 var(--tape-deep); }
 .wordmark h1 { margin: 0; font: 800 34px/1 var(--display); letter-spacing: -.01em; }
 .wordmark p { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
-.wordmark .icon-btn { margin-left: auto; }
+.wordmark > div:nth-child(2) { margin-right: auto; min-width: 0; }
+.wordmark h1 { white-space: nowrap; font-size: clamp(26px, 8vw, 34px); }
+.wordmark { gap: 8px; }
 .page-title { font: 800 34px/1.05 var(--display); margin: 24px 0 6px; }
 .lede { color: var(--muted); margin: 0 0 16px; }
 .h2 { font: 700 21px/1.2 var(--display); margin: 26px 0 10px; display: flex; justify-content: space-between; align-items: baseline; }

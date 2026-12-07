@@ -59,9 +59,10 @@
       body.replaceChildren(...parts);
     }
     inp.addEventListener('input', () => { q = inp.value.trim(); paint(); });
+    const shareBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Share Small Tools', onclick: () => ST.shareApp() }, icon('share', 24));
     view.append(
       h('div', { class: 'wordmark' }, h('div', { class: 'mark' }, icon('ruler', 28)),
-        h('div', {}, h('h1', {}, 'Small Tools'), h('p', {}, `${ST.tools.length} tools, all offline`)), searchBtn),
+        h('div', {}, h('h1', {}, 'Small Tools'), h('p', {}, `${ST.tools.length} tools, all offline`)), shareBtn, searchBtn),
       searchbar, tape, body);
     paint();
   }
@@ -94,9 +95,25 @@
       h('div', { class: 'h2' }, 'App'),
       h('div', { class: 'list' },
         row('Add to home screen', ST.install.standalone() ? 'Already installed on this phone' : 'Open it like a normal app, even offline', () => ST.showInstall()),
-        row('Nothing you enter is shared', 'Read how your data stays on this phone', () => ST.showPrivacy())),
-      h('p', { class: 'note', style: 'margin-top:18px' }, `Small Tools 0.6. ${ST.tools.length} tools. No account, no ads, no tracking, and no data leaves this phone.`));
+        row('Share Small Tools', 'Help someone else find a free, ad-free app', () => ST.shareApp()),
+        row('Privacy and disclaimer', 'How your data stays on this phone, and what may not work', () => ST.showPrivacy())),
+      h('p', { class: 'note', style: 'margin-top:18px' }, `Small Tools 1.0.0. ${ST.tools.length} tools. No account, no ads, no tracking, and no data leaves this phone.`));
   }
+
+  /* ---------- Share the app ---------- */
+  ST.shareApp = () => {
+    const url = location.origin + location.pathname;
+    const text = 'Small Tools: calculators, converters and phone sensor tools in one free app. No ads, no account, works offline.';
+    const go = async () => {
+      if (navigator.share) { try { await navigator.share({ title: 'Small Tools', text, url }); } catch (e) { /* cancelled */ } }
+      else ST.copy(text + ' ' + url);
+    };
+    ST.sheet('Share Small Tools', h('div', { class: 'stack' },
+      h('p', { class: 'lede', style: 'margin:0' }, 'If Small Tools helps you, share it so it can help someone else too.'),
+      h('p', { class: 'note', style: 'margin:0' }, 'Together we can build a world of apps that are free, with no ads and no catch.'),
+      h('button', { type: 'button', class: 'btn block', onclick: go }, navigator.share ? 'Share the app' : 'Copy the link'),
+      navigator.share ? h('button', { type: 'button', class: 'btn ghost block', onclick: () => ST.copy(url) }, 'Copy the link') : null));
+  };
 
   function openSaved() {
     const body = h('div', { class: 'stack' });

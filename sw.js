@@ -2,7 +2,7 @@
 // Strategy: serve from cache, refresh the cache in the background (updates show on the next open).
 // Bump CACHE when you add or rename files.
 
-const CACHE = 'small-tools-v12';
+const CACHE = 'small-tools-v13';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/app.css',

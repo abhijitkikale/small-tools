@@ -429,3 +429,38 @@ canvas.proto, canvas.ruler-cv, canvas.meas-cv { position: relative; width: 100%;
 .ring-exit { display: none; }
 .cam-wrap.mirror.ring-on .ring-exit { display: block; position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); }
 .flash-sym { font-size: 70vmin; }
+
+/* ---------- Money tools: tables, radio list, stepper, donut ---------- */
+.tbl-wrap { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 16px; }
+.tbl th { text-align: right; color: var(--muted); font: 600 14px var(--body); padding: 8px 4px; border-bottom: 2px solid var(--ink); }
+.tbl td { text-align: right; padding: 10px 4px; border-bottom: 1.5px solid var(--rule); }
+.tbl th:first-child, .tbl td:first-child { text-align: left; }
+.tbl tr.grp td { text-align: left; background: var(--inset); font: 700 16px var(--display); padding: 8px 10px; border-radius: 6px; border: 0; }
+.opts { display: flex; flex-direction: column; }
+.opt { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1.5px solid var(--rule); cursor: pointer; }
+.opt:first-child { border-top: 0; }
+.opt input { appearance: none; -webkit-appearance: none; width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 50%; flex: none; margin: 2px 0 0; display: grid; place-items: center; background: none; }
+.opt input:checked { background: var(--tape); box-shadow: inset 0 0 0 5px var(--tape), inset 0 0 0 9px var(--ink); }
+.opt b { font: 700 19px var(--display); display: block; }
+.opt small { display: block; color: var(--muted); font-size: 14px; margin-top: 1px; }
+.stepper { display: flex; align-items: center; gap: 14px; }
+.step-btn { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--ink); color: var(--tape); font: 700 30px/1 var(--display); cursor: pointer; }
+.step-btn:active { transform: translateY(2px); }
+.step-v { font: 800 32px var(--display); min-width: 36px; text-align: center; }
+.donut-row { display: flex; align-items: center; gap: 12px; }
+.donut-row svg { flex: none; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; flex: none; }
+.tag { background: var(--tape); color: var(--on-tape); font: 700 13px var(--display); padding: 3px 9px; border-radius: 5px; margin-left: 8px; }
+.pack.best { box-shadow: inset 0 0 0 2.5px var(--ink); }
+.pack .row { gap: 8px; }
+.pack .row .icon-btn { margin-left: auto; width: 38px; height: 38px; }
+.pack .row b { max-width: none; }
+.pack .row span { display: none; }
+
+/* Text on an "ink" fill: yellow on dark ink, but ink turns light in dark mode, so use dark text there */
+:root { --on-ink: var(--tape); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --on-ink: #16181a; } }
+:root[data-theme="dark"] { --on-ink: #16181a; }
+.seg-b.on, .key.op, .step-btn { color: var(--on-ink); }
+.key.op { box-shadow: 0 3px 0 var(--rule); }

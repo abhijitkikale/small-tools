@@ -81,6 +81,10 @@
     view.append(h('div', { class: 'page-title' }, 'More'),
       h('div', { class: 'h2' }, 'Appearance'),
       ST.seg([['auto', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']], store.data.theme || 'auto', (v) => { store.data.theme = v; store.save(); ST.applyTheme(v); }),
+      h('div', { class: 'h2' }, 'Currency'),
+      (() => { const sel = ST.select(ST.currencies.map((c) => [c[0], c[0] + ' · ' + c[2]]), ST.currencyCode()); sel.addEventListener('change', () => { ST.setCurrency(sel.value); ST.toast('Currency set to ' + sel.value); }); return h('div', { class: 'stack' }, sel, h('p', { class: 'note', style: 'margin:0' }, 'Used by the money tools: loan, savings, tax, tips, prices.')); })(),
+      h('div', { class: 'h2' }, 'Saved results'),
+      h('div', { class: 'list' }, row('Saved results', ST.saved().length ? ST.saved().length + ' saved from the Save buttons' : 'Nothing saved yet. Tap Save under a result.', () => openSaved())),
       h('div', { class: 'h2' }, 'Data on this phone'),
       h('div', { class: 'list' },
         row('Show tool guides again', 'The how-to sheet opens the next time you open each tool', () => { store.data.seen = {}; store.save(); ST.toast('Guides will show again'); }),
@@ -92,6 +96,16 @@
         row('Add to home screen', ST.install.standalone() ? 'Already installed on this phone' : 'Open it like a normal app, even offline', () => ST.showInstall()),
         row('Nothing you enter is shared', 'Read how your data stays on this phone', () => ST.showPrivacy())),
       h('p', { class: 'note', style: 'margin-top:18px' }, `Small Tools 0.5. ${ST.tools.length} tools. No account, no ads, no tracking, and no data leaves this phone.`));
+  }
+
+  function openSaved() {
+    const body = h('div', { class: 'stack' });
+    const paint = () => {
+      const list = ST.saved();
+      body.replaceChildren(...(list.length ? list.map((s, i) => h('div', { class: 'card' }, h('b', {}, s.tool), h('p', { class: 'note', style: 'margin:4px 0 8px' }, new Date(s.at).toLocaleString()), h('p', { style: 'margin:0 0 10px' }, s.text),
+        h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn ghost sm', onclick: () => ST.copy(s.text) }, 'Copy'), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => { list.splice(i, 1); store.save(); paint(); } }, 'Delete')))) : [h('p', { class: 'empty' }, 'Nothing saved yet.')]));
+    };
+    paint(); ST.sheet('Saved results', body);
   }
 
   /* ---------- Tool screen + how-to sheet ---------- */

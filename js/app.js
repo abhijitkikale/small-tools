@@ -159,6 +159,9 @@
 
   /* ---------- Offline: cache the app files after the first visit ---------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(() => { /* offline mode is optional */ });
+    const had = !!navigator.serviceWorker.controller; let reloaded = false;
+    // When a newer version has taken over, reload once so the new tools appear straight away.
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => { /* offline mode is optional */ });
   }
 })();

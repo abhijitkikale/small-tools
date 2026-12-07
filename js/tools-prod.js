@@ -5,7 +5,7 @@
 
   /* ---------- Counter ---------- */
   register({
-    id: 'counter', name: 'Counter', cat: 'prod', icon: 'plus', keywords: 'tally click count',
+    id: 'counter', desc: 'Tap to count, saved on this phone', name: 'Counter', cat: 'prod', icon: 'plus', keywords: 'tally click count',
     how: {
       steps: [
         'Tap the big circle to add to the count.',
@@ -35,7 +35,7 @@
   };
 
   register({
-    id: 'stopwatch', name: 'Stopwatch', cat: 'prod', icon: 'stopwatch', keywords: 'timer lap time',
+    id: 'stopwatch', desc: 'Start, stop and record laps', name: 'Stopwatch', cat: 'prod', icon: 'stopwatch', keywords: 'timer lap time',
     how: {
       steps: [
         'Press Start to begin timing and Stop to pause.',
@@ -94,7 +94,7 @@
   }
 
   register({
-    id: 'timer', name: 'Countdown Timer', cat: 'prod', icon: 'hourglass', keywords: 'alarm countdown minutes',
+    id: 'timer', desc: 'Countdown with a sound at zero', name: 'Timer', cat: 'prod', icon: 'hourglass', keywords: 'alarm countdown minutes',
     how: {
       steps: [
         'Set hours, minutes and seconds, or tap a quick preset.',
@@ -104,7 +104,6 @@
       tip: 'Keep this screen open while the timer runs. The browser may pause timers in a background tab.',
     },
     render(root) {
-      const R = 108, C = 2 * Math.PI * R;
       let total = 0, remaining = 0, endAt = 0, state = 'idle', iv = 0;
       const hh = input({ type: 'number', placeholder: '0' });
       const mm = input({ type: 'number', placeholder: '5' });
@@ -112,18 +111,30 @@
       const setup = h('div', { class: 'stack' },
         h('div', { class: 'grid2', style: 'grid-template-columns:repeat(3,1fr)' }, field('Hours', hh), field('Min', mm), field('Sec', ss)),
         chips([1, 5, 10, 15, 30], -1, (v) => { hh.value = ''; mm.value = v; ss.value = ''; }, (v) => v + ' min'));
+      // 60 ticks around a dial: they empty as time runs out, the leading tick is marked
       const ringSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      ringSvg.setAttribute('width', 250); ringSvg.setAttribute('height', 250); ringSvg.setAttribute('viewBox', '0 0 250 250');
-      ringSvg.innerHTML = `<circle class="track" cx="125" cy="125" r="${R}" fill="none" stroke-width="12"/><circle class="prog" cx="125" cy="125" r="${R}" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/>`;
-      const progEl = ringSvg.querySelector('.prog');
+      ringSvg.setAttribute('width', 264); ringSvg.setAttribute('height', 264); ringSvg.setAttribute('viewBox', '0 0 264 264');
+      ringSvg.setAttribute('aria-hidden', 'true');
+      let svg = '';
+      for (let i = 0; i < 60; i++) {
+        const a = (i / 60) * 2 * Math.PI - Math.PI / 2, major = i % 5 === 0, r1 = major ? 100 : 108, r2 = 124;
+        svg += `<line class="tk" x1="${(132 + Math.cos(a) * r1).toFixed(2)}" y1="${(132 + Math.sin(a) * r1).toFixed(2)}" x2="${(132 + Math.cos(a) * r2).toFixed(2)}" y2="${(132 + Math.sin(a) * r2).toFixed(2)}"/>`;
+      }
+      ringSvg.innerHTML = svg;
+      const tickEls = [...ringSvg.querySelectorAll('.tk')];
       const rt = h('div', { class: 'rt' }, '00:00');
-      const ring = h('div', { class: 'ring hidden' }, ringSvg, rt);
+      const ring = h('div', { class: 'dial hidden', role: 'timer' }, ringSvg, rt);
       const main = btn('Start', onMain);
       const reset = btn('Reset', doReset, 'ghost');
       const fmtR = (s) => { const t = Math.ceil(s); const H = Math.floor(t / 3600), M = Math.floor(t / 60) % 60, S = t % 60; return (H ? H + ':' + pad(M) : pad(M)) + ':' + pad(S); };
       function paint() {
         rt.textContent = fmtR(remaining);
-        progEl.style.strokeDashoffset = total ? C * (1 - remaining / total) : 0;
+        const lit = total ? Math.ceil((remaining / total) * 60) : 0;
+        tickEls.forEach((t, i) => {
+          // ticks run clockwise from 12 o'clock; the last lit tick is the leading edge, the rest go dark
+          t.classList.toggle('on', i < lit);
+          t.classList.toggle('lead', i === lit - 1 && lit > 0 && lit < 60);
+        });
       }
       function finish() {
         clearInterval(iv); state = 'done'; remaining = 0; paint();
@@ -158,7 +169,7 @@
 
   /* ---------- Decide ---------- */
   register({
-    id: 'decide', name: 'Decide', cat: 'prod', icon: 'coin', keywords: 'coin flip dice yes no pick random choose',
+    id: 'decide', desc: 'Coin, dice, yes or no, or pick from a list', name: 'Decide', cat: 'prod', icon: 'coin', keywords: 'coin flip dice yes no pick random choose',
     how: {
       steps: [
         'Choose a mode: Coin, Dice, Yes / No or Pick from a list.',
@@ -205,7 +216,7 @@
 
   /* ---------- Random number ---------- */
   register({
-    id: 'random', name: 'Random Number', cat: 'prod', icon: 'dice', keywords: 'lottery raffle draw integer',
+    id: 'random', desc: 'Random numbers, with or without repeats', name: 'Random Number', cat: 'prod', icon: 'dice', keywords: 'lottery raffle draw integer',
     how: {
       steps: [
         'Set the smallest and largest number (both can be picked).',

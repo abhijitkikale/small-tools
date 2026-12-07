@@ -21,7 +21,7 @@
   }
 
   register({
-    id: 'unit', name: 'Converter', cat: 'conv', icon: 'convert', keywords: 'unit length weight temperature volume area speed metric imperial',
+    id: 'unit', desc: 'Length, weight, volume, area, speed, temperature', name: 'Converter', cat: 'conv', icon: 'convert', keywords: 'unit length weight temperature volume area speed metric imperial',
     how: {
       steps: [
         'Pick a category such as Length, Weight or Temperature.',
@@ -72,7 +72,7 @@
   };
 
   register({
-    id: 'roman', name: 'Roman Numerals', cat: 'conv', icon: 'roman', keywords: 'roman numeral convert',
+    id: 'roman', desc: 'Numbers and Roman numerals, both ways', name: 'Roman Numerals', cat: 'conv', icon: 'roman', keywords: 'roman numeral convert',
     how: {
       steps: [
         'Type a number from 1 to 3999 to see it in Roman numerals.',
@@ -126,7 +126,7 @@
   }
 
   register({
-    id: 'numwords', name: 'Number to Words', cat: 'conv', icon: 'digits', keywords: 'spell cheque check amount lakh crore million words',
+    id: 'numwords', desc: 'Spell out a number, cheque style', name: 'Number to Words', cat: 'conv', icon: 'digits', keywords: 'spell cheque check amount lakh crore million words',
     how: {
       steps: [
         'Type a number. Commas and spaces are fine.',
@@ -166,7 +166,7 @@
 
   /* ---------- Unix timestamp ---------- */
   register({
-    id: 'unix', name: 'Unix Timestamp', cat: 'conv', icon: 'clock', keywords: 'epoch time date seconds milliseconds utc',
+    id: 'unix', desc: 'Unix time to a date, and back', name: 'Unix Timestamp', cat: 'conv', icon: 'clock', keywords: 'epoch time date seconds milliseconds utc',
     how: {
       steps: [
         'The top card shows the current Unix time, ticking every second.',

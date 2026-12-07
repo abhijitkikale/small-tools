@@ -5,7 +5,7 @@
 
   /* ---------- Word counter ---------- */
   register({
-    id: 'words', name: 'Word Counter', cat: 'text', icon: 'doc', keywords: 'characters sentences reading time count text',
+    id: 'words', desc: 'Words, characters and reading time', name: 'Word Counter', cat: 'text', icon: 'doc', keywords: 'characters sentences reading time count text',
     how: {
       steps: [
         'Type or paste your text into the box.',
@@ -40,7 +40,7 @@
 
   /* ---------- Password generator ---------- */
   register({
-    id: 'password', name: 'Password Generator', cat: 'text', icon: 'key', keywords: 'random secure strong passphrase',
+    id: 'password', desc: 'Strong random passwords', name: 'Password Generator', cat: 'text', icon: 'key', keywords: 'random secure strong passphrase',
     how: {
       steps: [
         'Drag the slider to choose the length. Longer is stronger.',
@@ -71,7 +71,7 @@
         pw = chars.slice(0, len).join('');
         out.textContent = pw;
         const bits = len * Math.log2(pool.length);
-        const lvl = bits < 40 ? ['Weak', '#ff8a7a', 25] : bits < 60 ? ['Fair', '#ffd166', 50] : bits < 80 ? ['Strong', '#7fd8c3', 75] : ['Very strong', '#7fd8c3', 100];
+        const lvl = bits < 40 ? ['Weak', 'var(--bad)', 25] : bits < 60 ? ['Fair', 'var(--tape)', 50] : bits < 80 ? ['Strong', 'var(--ok)', 75] : ['Very strong', 'var(--ok)', 100];
         bar.style.width = lvl[2] + '%'; bar.style.background = lvl[1];
         strengthLab.textContent = `Strength: ${lvl[0]} (~${Math.round(bits)} bits)`;
       }
@@ -100,7 +100,7 @@
   }
 
   register({
-    id: 'hash', name: 'Hash & Base64', cat: 'text', icon: 'hash', keywords: 'sha256 sha1 sha512 encode decode checksum',
+    id: 'hash', desc: 'Base64 and SHA hashes', name: 'Hash & Base64', cat: 'text', icon: 'hash', keywords: 'sha256 sha1 sha512 encode decode checksum',
     how: {
       steps: [
         'Pick an operation: Base64 encode or decode, or a SHA hash.',
@@ -151,7 +151,7 @@
   ];
 
   register({
-    id: 'textconv', name: 'Text Converter', cat: 'text', icon: 'aa', keywords: 'uppercase lowercase title case camel snake kebab reverse sort',
+    id: 'textconv', desc: 'UPPER, Title, camelCase, sort lines', name: 'Text Converter', cat: 'text', icon: 'aa', keywords: 'uppercase lowercase title case camel snake kebab reverse sort',
     how: {
       steps: [
         'Type or paste your text.',

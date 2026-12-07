@@ -1,8 +1,13 @@
 # Small Tools
 
-A mobile-first multipurpose toolkit, modelled on the *shape* of the "Smart Tools" Android app
-(home screen, categories, a "How to use" sheet the first time you open a tool, then the tool layout).
-Everything here is original code, icons and wording. Nothing was copied from that app.
+A pocket toolbox of 22 small utilities that works offline and keeps everything on your phone.
+No account, no ads, no tracking, no network requests.
+
+Live: https://abhijitkikale.github.io/small-tools/
+
+The look is its own: a workbench of aluminium, black ink and tape-measure yellow, with a tick-marked
+"tape" as the category switch, pressed-key controls and spec-sheet results with dotted leader lines.
+Light and dark themes follow the phone. See [docs/design.md](docs/design.md) for the design plan.
 
 ## Run it
 
@@ -10,44 +15,52 @@ Everything here is original code, icons and wording. Nothing was copied from tha
 node serve.js          # then open http://localhost:5173
 ```
 
-Open it on a phone on the same Wi-Fi with `http://<this-computer's-ip>:5173`, then use the browser's
-"Add to home screen". No build step, no dependencies.
+On a phone: open the live link, then Android Chrome menu > Install app, or iPhone Safari Share >
+Add to Home Screen. After the first visit it opens without internet.
+No build step, no dependencies.
 
-## What is in v0.1 (22 simple tools)
+## Tools
 
-| Category | Tools |
+| Group | Tools |
 |---|---|
-| Calculators | Calculator, Percentage, BMI, GST / VAT, Tip & Split, Discount, Loan & EMI, Age, Date Calculator |
-| Productivity | Counter, Stopwatch, Countdown Timer, Decide (coin, dice, yes/no, list), Random Number |
-| Text & Security | Word Counter, Password Generator, Hash & Base64, Text Converter |
-| Converters | Unit Converter (length, weight, volume, area, speed, temperature), Roman Numerals, Number to Words, Unix Timestamp |
+| Calculate | Calculator, Percentage, BMI, GST / VAT, Tip & Split, Discount, Loan & EMI, Age, Date Calculator |
+| Time & chance | Counter, Stopwatch, Timer, Decide (coin, dice, yes/no, list), Random Number |
+| Text & codes | Word Counter, Password Generator, Hash & Base64, Text Converter |
+| Convert | Unit Converter, Roman Numerals, Number to Words, Unix Timestamp |
+
+The first time you open a tool, a how-to sheet explains it in a few steps. The `?` button reopens it.
 
 ## Structure
 
 ```
-index.html            app shell
-css/app.css           design system (dark theme, mint accent, one colour per category)
-js/core.js            helpers, icons, storage, shared form builders, tool registry
-js/tools-*.js         one file per category; each tool is one register({...}) call
-js/app.js             router, Home / Tools / Saved / Settings, tool screen, How-to sheet
-serve.js              tiny static server
+index.html            app shell, strict content security policy
+manifest.webmanifest  install details
+sw.js                 offline cache (serves from cache, refreshes in the background)
+icons/                app icons, drawn by scripts/make-icons.mjs
+css/app.css           design system: tokens, light and dark themes, components
+js/core.js            helpers, icons, storage, theme, shared form builders, tool registry
+js/tools-*.js         one file per group; each tool is one register({...}) call
+js/app.js             router, Tools / Pinned / More tabs, tool screen, how-to sheet
+docs/design.md        design plan and review against the brief
+serve.js              tiny static server for local use
 ```
 
 ## Adding a tool
 
 ```js
 ST.register({
-  id: 'mytool', name: 'My Tool', cat: 'calc', icon: 'calc', keywords: 'search words',
-  how: { steps: ['Step one', 'Step two'], tip: 'Optional tip' },
+  id: 'mytool', name: 'My Tool', desc: 'One line shown in the list', cat: 'calc', icon: 'calc',
+  keywords: 'search words',
+  how: { steps: ['Step one', 'Step two'], tip: 'Optional note' },
   render(root) { root.append(/* build UI */); return () => { /* optional cleanup */ }; },
 });
 ```
 
-Add the `<script>` for a new file in `index.html`. The tool appears in search, the Tools tab and the
-How-to sheet automatically.
+Add the `<script>` for a new file to `index.html` and `sw.js`, and bump `CACHE` in `sw.js` so phones
+pick up new files.
 
-## Next batches
+## Next
 
-Sensor tools (Compass, Bubble Level, Torch, Sound Meter, Pedometer, Altimeter, Light Meter) need
-device APIs and are best done after this base is on a phone. Also planned: QR generator, Morse converter,
-electronics calculators (Ohm's law, resistor colour code), more math tools, Android packaging.
+Sensor tools (Compass, Bubble Level, Torch, Sound Meter, Pedometer) need device permissions and are best
+added once this base has been tried on a phone. Also planned: QR generator, Morse converter, electronics
+calculators (Ohm's law, resistor colour code), more converters.

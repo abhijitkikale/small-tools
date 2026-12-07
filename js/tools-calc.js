@@ -26,7 +26,7 @@
   }
 
   register({
-    id: 'calculator', name: 'Calculator', cat: 'calc', icon: 'calc', keywords: 'math add subtract multiply divide',
+    id: 'calculator', desc: 'Add, subtract and work out percentages', name: 'Calculator', cat: 'calc', icon: 'calc', keywords: 'math add subtract multiply divide',
     how: {
       steps: [
         'Tap digits and operators to build your expression.',
@@ -87,7 +87,7 @@
 
   /* ---------- Percentage ---------- */
   register({
-    id: 'percentage', name: 'Percentage', cat: 'calc', icon: 'percent', keywords: 'percent change increase decrease',
+    id: 'percentage', desc: 'X% of Y, and percent change', name: 'Percentage', cat: 'calc', icon: 'percent', keywords: 'percent change increase decrease',
     how: {
       steps: [
         'Pick what you want to work out: a percentage of a number, what percent one number is of another, or a percentage change.',
@@ -126,7 +126,7 @@
 
   /* ---------- BMI ---------- */
   register({
-    id: 'bmi', name: 'BMI', cat: 'calc', icon: 'bmi', keywords: 'body mass index weight height health',
+    id: 'bmi', desc: 'Body mass index and a healthy range', name: 'BMI', cat: 'calc', icon: 'bmi', keywords: 'body mass index weight height health',
     how: {
       steps: [
         'Choose metric (cm, kg) or imperial (ft, in, lb).',
@@ -174,7 +174,7 @@
 
   /* ---------- GST / VAT ---------- */
   register({
-    id: 'gst', name: 'GST / VAT', cat: 'calc', icon: 'gst', keywords: 'tax sales vat',
+    id: 'gst', desc: 'Add or remove GST and VAT', name: 'GST / VAT', cat: 'calc', icon: 'gst', keywords: 'tax sales vat',
     how: {
       steps: [
         'Enter the amount.',
@@ -212,7 +212,7 @@
 
   /* ---------- Tip & Split ---------- */
   register({
-    id: 'tip', name: 'Tip & Split', cat: 'calc', icon: 'tip', keywords: 'bill restaurant share split',
+    id: 'tip', desc: 'Split a bill with a tip', name: 'Tip & Split', cat: 'calc', icon: 'tip', keywords: 'bill restaurant share split',
     how: {
       steps: [
         'Enter the bill total.',
@@ -250,7 +250,7 @@
 
   /* ---------- Discount ---------- */
   register({
-    id: 'discount', name: 'Discount', cat: 'calc', icon: 'discount', keywords: 'sale offer price off coupon',
+    id: 'discount', desc: 'Price after one or two discounts', name: 'Discount', cat: 'calc', icon: 'discount', keywords: 'sale offer price off coupon',
     how: {
       steps: [
         'Enter the original price.',
@@ -279,7 +279,7 @@
 
   /* ---------- Loan & EMI ---------- */
   register({
-    id: 'emi', name: 'Loan & EMI', cat: 'calc', icon: 'loan', keywords: 'mortgage interest installment',
+    id: 'emi', desc: 'Monthly instalment and total interest', name: 'Loan & EMI', cat: 'calc', icon: 'loan', keywords: 'mortgage interest installment',
     how: {
       steps: [
         'Enter the loan amount and the yearly interest rate.',
@@ -303,8 +303,8 @@
         const pp = (P / total) * 100;
         out.replaceChildren(
           rows(['Monthly EMI', fmt(emi)], []),
-          h('div', { class: 'split' }, h('i', { style: `width:${pp}%;background:var(--ac)` }), h('i', { style: `width:${100 - pp}%;background:var(--gold)` })),
-          h('div', { class: 'legend' }, h('span', {}, h('b', { style: 'background:var(--ac)' }), 'Principal'), h('span', {}, h('b', { style: 'background:var(--gold)' }), 'Interest')),
+          h('div', { class: 'split' }, h('i', { style: `width:${pp}%;background:var(--ink)` }), h('i', { style: `width:${100 - pp}%;background:var(--tape)` })),
+          h('div', { class: 'legend' }, h('span', {}, h('b', { style: 'background:var(--ink)' }), 'Principal'), h('span', {}, h('b', { style: 'background:var(--tape)' }), 'Interest')),
           rows(null, [['Principal', fmt(P)], ['Total interest', fmt(interest)], ['Total payment', fmt(total)], ['Number of payments', fmt(N, 0)]]));
       }
       root.append(field('Loan amount', p), h('div', { class: 'grid2' }, field('Interest (% / year)', r), field('Tenure', t)),
@@ -323,7 +323,7 @@
   const daysBetween = (a, b) => Math.round((b - a) / 864e5);
 
   register({
-    id: 'age', name: 'Age', cat: 'calc', icon: 'age', keywords: 'birthday date of birth',
+    id: 'age', desc: 'Exact age and days to next birthday', name: 'Age', cat: 'calc', icon: 'age', keywords: 'birthday date of birth',
     how: {
       steps: [
         'Pick the date of birth.',
@@ -369,7 +369,7 @@
   }
 
   register({
-    id: 'date', name: 'Date Calculator', cat: 'calc', icon: 'calendar', keywords: 'days between add subtract weeks',
+    id: 'date', desc: 'Days between dates, or add and subtract', name: 'Date Calculator', cat: 'calc', icon: 'calendar', keywords: 'days between add subtract weeks',
     how: {
       steps: [
         'Choose Difference to count the time between two dates.',

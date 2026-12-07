@@ -15,7 +15,8 @@ http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
   const file = path.normalize(path.join(root, p));
-  if (!file.startsWith(root + path.sep) || file === path.join(root, 'serve.js')) { res.writeHead(403).end('Forbidden'); return; }
+  const rel = path.relative(root, file);
+  if (!file.startsWith(root + path.sep) || rel === 'serve.js' || rel.split(path.sep).some((s) => s.startsWith('.'))) { res.writeHead(403).end('Forbidden'); return; }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404).end('Not found'); return; }
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });

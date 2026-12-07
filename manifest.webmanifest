@@ -1,0 +1,16 @@
+{
+  "name": "Small Tools",
+  "short_name": "Small Tools",
+  "description": "Pocket toolbox: calculators, timers, text and converter tools. Works offline.",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e7e9e8",
+  "theme_color": "#e7e9e8",
+  "start_url": "./",
+  "scope": "./",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

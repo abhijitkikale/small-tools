@@ -5,10 +5,10 @@
 
   /* ---------- Categories (colour = tile background / icon colour) ---------- */
   ST.cats = {
-    calc: { name: 'Calculators', bg: '#4a3300', fg: '#ffc933' },
-    prod: { name: 'Productivity', bg: '#0c4026', fg: '#8fe0b0' },
-    text: { name: 'Text & Security', bg: '#3a2290', fg: '#cbb8ff' },
-    conv: { name: 'Converters', bg: '#0b3a78', fg: '#a8c8ff' },
+    calc: { name: 'Calculate' },
+    prod: { name: 'Time & chance' },
+    text: { name: 'Text & codes' },
+    conv: { name: 'Convert' },
   };
   ST.catOrder = ['calc', 'prod', 'text', 'conv'];
 
@@ -48,7 +48,10 @@
     star: '<path d="M12 3l2.8 6 6.2.8-4.5 4.4 1.2 6.8L12 17.8 6.3 21l1.2-6.8L3 9.8 9.2 9z"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     bulb: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
-    tools: '<path d="M14 7l3-3 3 3-3 3M17 7L7 17l-3 1 1-3L15 5"/><path d="M5 5l5 5"/>',
+    ruler: '<rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 7v4M10 7v6M14 7v4M18 7v6"/>',
+    pin: '<path d="M9 3h6l-1 6 3 3H7l3-3z"/><path d="M12 12v9"/>',
+    chevron: '<path d="M9 6l6 6-6 6"/>',
+    toolbox: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18M11 13v2h2v-2"/>',
   };
   ST.icon = (name, size) => {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -57,7 +60,7 @@
     s.setAttribute('height', size || 24);
     s.setAttribute('fill', 'none');
     s.setAttribute('stroke', 'currentColor');
-    s.setAttribute('stroke-width', '2');
+    s.setAttribute('stroke-width', '1.9');
     s.setAttribute('stroke-linecap', 'round');
     s.setAttribute('stroke-linejoin', 'round');
     s.setAttribute('aria-hidden', 'true');
@@ -104,6 +107,15 @@
       data.recent = [id, ...data.recent.filter((x) => x !== id)].slice(0, 8);
       save();
     },
+  };
+
+  /* ---------- Theme: auto follows the phone, light and dark override ---------- */
+  ST.applyTheme = (pref) => {
+    const root = document.documentElement;
+    if (pref === 'light' || pref === 'dark') root.dataset.theme = pref; else delete root.dataset.theme;
+    const dark = pref === 'dark' || (pref !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#121416' : '#e7e9e8');
   };
 
   /* ---------- Registry ---------- */
